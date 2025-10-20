@@ -1,0 +1,150 @@
+openapi: 3.0.0
+info:
+  title: API HSE
+  version: 1.0.0
+  description: Documentation Swagger de l'API HSE (gestion des formations, EPI, employés...)
+
+servers:
+  - url: http://localhost:5000/api
+    description: Serveur local
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    Seance:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        formateur:
+          type: string
+    Presence:
+      type: object
+      properties:
+        employeId:
+          type: integer
+        present:
+          type: boolean
+
+security:
+  - bearerAuth: []
+
+paths:
+  /formations/{id}/seances:
+    post:
+      summary: Créer une nouvelle séance pour une formation
+      tags: [Séances]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Seance'
+      responses:
+        201:
+          description: Séance créée avec succès
+    get:
+      summary: Obtenir la liste des séances d'une formation
+      tags: [Séances]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Liste des séances
+
+  /formations/{id}/seances/{sessionId}:
+    patch:
+      summary: Modifier une séance existante
+      tags: [Séances]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+        - in: path
+          name: sessionId
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Seance'
+      responses:
+        200:
+          description: Séance mise à jour
+    delete:
+      summary: Supprimer une séance
+      tags: [Séances]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+        - in: path
+          name: sessionId
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Séance supprimée
+
+  /formations/{formationId}/seances/{sessionId}:
+    get:
+      summary: Obtenir les détails d'une séance
+      tags: [Séances]
+      parameters:
+        - in: path
+          name: formationId
+          required: true
+          schema:
+            type: integer
+        - in: path
+          name: sessionId
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Détails de la séance
+
+  /seances/{sessionId}/presences:
+    get:
+      summary: Récupérer les présences d'une séance
+      tags: [Séances]
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Liste des présences
+
+  /seances/top-participation:
+    get:
+      summary: Obtenir les séances avec les meilleurs taux de participation
+      tags: [Séances]
+      responses:
+        200:
+          description: Séances avec top participation
