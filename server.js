@@ -29,14 +29,14 @@ const __dirname = path.dirname(__filename);
 // Fichiers statiques
 app.use(express.static(path.join(__dirname, "public")));
 
-// CORS — uniquement votre front React en dev
+// CORS — dev + production (FRONT_URL défini dans .env)
+const allowedOrigins = ["http://localhost:3000"];
+if (process.env.FRONT_URL) allowedOrigins.push(process.env.FRONT_URL);
+
 app.use(
   cors({
-    origin: [
-      "http://localhost:3000",
-  
-    ],
-    credentials: true, // utile si tu utilises des cookies ou auth
+    origin: allowedOrigins,
+    credentials: true,
   })
 );
 
