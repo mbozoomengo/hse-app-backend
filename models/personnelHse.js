@@ -1,35 +1,30 @@
 import { connection } from '../src/bd.js';
 
-// Récupérer tout le personnel HSE
 export const getAllPersonnelHse = async () => {
-  const [rows] = await connection.execute('SELECT * FROM personnel_hse');
+  const { rows } = await connection.query('SELECT * FROM personnel_hse');
   return rows;
 };
 
-// Récupérer un personnel HSE par ID
 export const getPersonnelHseById = async (id) => {
-  const [rows] = await connection.execute('SELECT * FROM personnel_hse WHERE id = ?', [id]);
+  const { rows } = await connection.query('SELECT * FROM personnel_hse WHERE id = $1', [id]);
   return rows[0];
 };
 
-// Créer un personnel HSE
 export const createPersonnelHse = async (nom, prenom) => {
-  const [result] = await connection.execute(
-    'INSERT INTO personnel_hse (nom, prenom) VALUES (?, ?)',
+  const { rows } = await connection.query(
+    'INSERT INTO personnel_hse (nom, prenom) VALUES ($1, $2) RETURNING id',
     [nom, prenom]
   );
-  return { id: result.insertId, nom, prenom };
+  return { id: rows[0].id, nom, prenom };
 };
 
-// Mettre à jour un personnel HSE
 export const updatePersonnelHse = async (id, nom, prenom) => {
-  await connection.execute(
-    'UPDATE personnel_hse SET nom = ?, prenom = ? WHERE id = ?',
+  await connection.query(
+    'UPDATE personnel_hse SET nom = $1, prenom = $2 WHERE id = $3',
     [nom, prenom, id]
   );
 };
 
-// Supprimer un personnel HSE
 export const deletePersonnelHse = async (id) => {
-  await connection.execute('DELETE FROM personnel_hse WHERE id = ?', [id]);
+  await connection.query('DELETE FROM personnel_hse WHERE id = $1', [id]);
 };
